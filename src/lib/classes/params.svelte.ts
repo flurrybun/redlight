@@ -67,8 +67,7 @@ export default class UrlParams<S extends z.ZodType<object>> {
 				const search = this.encode(this.value);
 				this.lastSearch = search;
 
-				if (location.search === (search ? `?${search}` : "")) return;
-				return goto(this.resolvePath(search), { shallow: true });
+				return goto(this.resolvePath(search));
 			})
 			.catch((error: unknown) => {
 				console.error("UrlParams: failed to sync URL", error);

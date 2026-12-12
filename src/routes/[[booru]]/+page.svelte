@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { searchPosts } from "#lib/api/client.ts";
-	import { type BooruId, UrlParamsSchema } from "#lib/api/schemas.ts";
+	import { type BooruId, DEFAULT_BOORU_ID, UrlParamsSchema } from "#lib/api/schemas.ts";
 	import { getAllMetadata } from "#lib/booru/metadata.ts";
 	import Paginated from "#lib/classes/paginated.svelte.ts";
 	import UrlParams from "#lib/classes/params.svelte.ts";
@@ -13,13 +13,15 @@
 	import type { BooruPost } from "#lib/server/booru/types.ts";
 	import { goto } from "$app/navigation";
 	import { resolve } from "$app/paths";
+	import { page } from "$app/state";
 	import Image from "@lucide/svelte/icons/image";
 	import { ElementSize } from "runed";
+	import { untrack } from "svelte";
 	import { MediaQuery, SvelteSet } from "svelte/reactivity";
 	import type { PageProps } from "./$types";
 
 	let { data }: PageProps = $props();
-	let booru = $derived(data.booru);
+	let booru = $state<BooruId>(untrack(() => data.booru ?? DEFAULT_BOORU_ID));
 
 	const params = new UrlParams(
 		UrlParamsSchema,
@@ -30,7 +32,7 @@
 			if (i >= 0) search.set("i", String(i));
 			return search.toString();
 		},
-		(search) => resolve(search ? `/[booru]?${search}` : "/[booru]", { booru })
+		(search) => resolve(`/[[booru]]?${search}`, { booru })
 	);
 
 	let tags = $derived(params.current.q);
@@ -39,11 +41,11 @@
 
 	let posts = $derived(
 		new Paginated<BooruPost>({
-			fetch: (n) =>
+			fetch: (page) =>
 				searchPosts({
 					booru,
 					tags,
-					page: n,
+					page,
 					limit: 100
 				}).map((res) => res.posts),
 			identifier: (post) => post.id
@@ -70,7 +72,7 @@
 		});
 	}
 
-	let tagSet = new SvelteSet<string>();
+	let tagSet = new SvelteSet<string>(untrack(() => tags));
 
 	$effect(() => {
 		if (tags.length > 0) {
@@ -91,8 +93,7 @@
 	}>();
 
 	let isEditing = $state(false);
-	let hasSubmitted = $state(false);
-	let showPosts = $derived(hasSubmitted || tags.length > 0);
+	let showPosts = $derived(page.params.booru !== undefined || tags.length > 0);
 
 	let isSearchMode = $derived(isEditing && isMobile.current);
 
@@ -111,11 +112,14 @@
 	function onSubmit() {
 		searchBar?.commit();
 
-		hasSubmitted = true;
 		isEditing = false;
 		searchBar?.blur();
 
 		params.set({ q: [...tagSet] });
+	}
+
+	function updateUrl() {
+		void goto(resolve(`/[[booru]]?${params.toString()}`, { booru }));
 	}
 
 	function onKeyDown(event: KeyboardEvent) {
@@ -186,9 +190,9 @@
 						type="single"
 						bind:value={
 							() => booru,
-							(booru: BooruId) => {
-								const url = resolve(`/[booru]?${params.toString()}`, { booru });
-								void goto(url);
+							(b: BooruId) => {
+								booru = b;
+								updateUrl();
 							}
 						}
 						items={getAllMetadata().map((booru) => ({
