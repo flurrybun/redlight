@@ -1,7 +1,7 @@
 <script lang="ts">
+	import type { BooruId } from "#lib/api/schemas.ts";
 	import { type AutocompleteTag, autocompleteTagsForQuery } from "#lib/booru/autocomplete.ts";
 	import { getMetadata } from "#lib/booru/metadata.ts";
-	import { getGallery } from "#lib/context/gallery.svelte.ts";
 	import { Cache } from "#lib/utils/cache.ts";
 	import { preventDefault } from "#lib/utils/event.ts";
 	import { formatNumberCompact } from "#lib/utils/intl.ts";
@@ -20,32 +20,31 @@
 
 	let {
 		tags,
+		booru,
 		onSubmit,
 		onFocusIn,
 		onBack,
-		showSubmit = false,
-		query = $bindable("")
+		showSubmit
 	}: {
 		tags: SvelteSet<string>;
+		booru: BooruId;
 		onSubmit: () => void;
 		onFocusIn?: () => void;
 		onBack?: () => void;
-		showSubmit?: boolean;
-		query?: string;
+		showSubmit: boolean;
 	} = $props();
 
-	const gallery = getGallery();
-	let metadata = $derived(getMetadata(gallery.booru));
-
+	let metadata = $derived(getMetadata(booru));
 	let autocompleteCache = $state(new Cache<AutocompleteTag[]>({ limit: 100 }));
 
 	watch(
-		() => gallery.booru,
+		() => booru,
 		() => {
 			autocompleteCache.clear();
 		}
 	);
 
+	let query = $state("");
 	let isOpen = $state<boolean>(false);
 
 	let autocompleteQuery = $state("");

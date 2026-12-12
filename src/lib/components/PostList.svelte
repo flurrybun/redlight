@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { getGallery } from "#lib/context/gallery.svelte.ts";
+	import type Paginated from "#lib/classes/paginated.svelte.ts";
 	import type { BooruPost } from "#lib/server/booru/types.ts";
 	import { indexOfMin } from "#lib/utils/array.ts";
 	import Play from "@lucide/svelte/icons/play";
@@ -8,11 +8,15 @@
 	import LoadingSpinner from "./LoadingSpinner.svelte";
 	import ProgressiveImage from "./ProgressiveImage.svelte";
 
-	const gallery = getGallery();
-
 	let {
+		posts,
+		postIndex,
+		openSlideshow,
 		top
 	}: {
+		posts: Paginated<BooruPost>;
+		postIndex: number;
+		openSlideshow: (index: number) => void;
 		top: number;
 	} = $props();
 
@@ -50,7 +54,7 @@
 		const columnHeights = Array<number>(columns).fill(0);
 		let contentHeight = 0;
 
-		const items = gallery.posts.map((post, index) => {
+		const items = posts.items.map((post, index) => {
 			const column = indexOfMin(columnHeights);
 			const height = getPostHeight(post);
 			const top = columnHeights[column];
@@ -74,9 +78,7 @@
 	});
 
 	let visibleItems = $derived.by(() => {
-		const slideshowIdx = gallery.slideshowIndex;
-		const slideshowItem = slideshowIdx >= 0 ? items.at(slideshowIdx) : undefined;
-
+		const slideshowItem = postIndex >= 0 ? items.at(postIndex) : undefined;
 		let startIdx: number | undefined = undefined;
 
 		for (let i = 0; i < items.length; i++) {
@@ -88,7 +90,7 @@
 				if (item.top > windowBottom) {
 					const ret = items.slice(startIdx, i);
 
-					if (slideshowItem && (slideshowIdx < startIdx || slideshowIdx >= i)) {
+					if (slideshowItem && (postIndex < startIdx || postIndex >= i)) {
 						ret.push(slideshowItem);
 					}
 
@@ -100,7 +102,7 @@
 		startIdx = startIdx ?? 0;
 		const ret = items.slice(startIdx);
 
-		if (slideshowItem && slideshowIdx < startIdx) {
+		if (slideshowItem && postIndex < startIdx) {
 			ret.push(slideshowItem);
 		}
 
@@ -113,16 +115,16 @@
 			const entry = entries.at(0);
 			if (!entry?.isIntersecting) return;
 
-			void gallery.fetchNextPage();
+			posts.loadNext();
 		}
 	);
 
 	onMount(async () => {
-		if (gallery.slideshowIndex === -1) return;
+		if (postIndex === -1) return;
 
 		await tick();
 
-		const item = items.at(gallery.slideshowIndex);
+		const item = items.at(postIndex);
 		if (!item) return;
 
 		window.scrollTo({
@@ -146,9 +148,9 @@
 			style:left="{item.left}px"
 			style:width="{columnWidth}px"
 			style:height="{item.height}px"
-			style:view-transition-name={item.index === gallery.slideshowIndex ? "post" : undefined}
+			style:view-transition-name={item.index === postIndex ? "post" : undefined}
 			onclick={() => {
-				gallery.openSlideshow(item.post);
+				openSlideshow(item.index);
 			}}
 		>
 			<ProgressiveImage
@@ -171,6 +173,6 @@
 	></div>
 </div>
 
-{#if gallery.isLoading}
+{#if posts.loading}
 	<LoadingSpinner />
 {/if}

@@ -1,17 +1,84 @@
 <script lang="ts">
+	import { searchPosts } from "#lib/api/client.ts";
+	import { type BooruId, UrlParamsSchema } from "#lib/api/schemas.ts";
 	import { getAllMetadata } from "#lib/booru/metadata.ts";
+	import Paginated from "#lib/classes/paginated.svelte.ts";
+	import UrlParams from "#lib/classes/params.svelte.ts";
 	import Button from "#lib/components/Button.svelte";
 	import ErrorCard from "#lib/components/ErrorCard.svelte";
 	import PostList from "#lib/components/PostList.svelte";
 	import SearchBar from "#lib/components/SearchBar.svelte";
 	import Select from "#lib/components/Select.svelte";
 	import Slideshow from "#lib/components/Slideshow.svelte";
-	import { Gallery, setGallery } from "#lib/context/gallery.svelte.ts";
+	import type { BooruPost } from "#lib/server/booru/types.ts";
+	import { goto } from "$app/navigation";
+	import { resolve } from "$app/paths";
 	import Image from "@lucide/svelte/icons/image";
 	import { ElementSize } from "runed";
 	import { MediaQuery, SvelteSet } from "svelte/reactivity";
+	import type { PageProps } from "./$types";
 
-	const gallery = setGallery(new Gallery());
+	let { data }: PageProps = $props();
+	let booru = $derived(data.booru);
+
+	const params = new UrlParams(
+		UrlParamsSchema,
+		({ q, i }) => {
+			// eslint-disable-next-line svelte/prefer-svelte-reactivity
+			const search = new URLSearchParams();
+			if (q.length > 0) search.set("q", q.join(","));
+			if (i >= 0) search.set("i", String(i));
+			return search.toString();
+		},
+		(search) => resolve(search ? `/[booru]?${search}` : "/[booru]", { booru })
+	);
+
+	let tags = $derived(params.current.q);
+	let index = $derived(params.current.i);
+	let postIndex = $state(params.current.i);
+
+	let posts = $derived(
+		new Paginated<BooruPost>({
+			fetch: (n) =>
+				searchPosts({
+					booru,
+					tags,
+					page: n,
+					limit: 100
+				}).map((res) => res.posts),
+			identifier: (post) => post.id
+		})
+	);
+
+	function setSlideshowIndex(index: number) {
+		params.set({ i: index });
+	}
+
+	function openSlideshow(index: number) {
+		postIndex = index;
+
+		document.startViewTransition(() => {
+			setSlideshowIndex(index);
+		});
+	}
+
+	function closeSlideshow() {
+		postIndex = index;
+
+		document.startViewTransition(() => {
+			setSlideshowIndex(-1);
+		});
+	}
+
+	let tagSet = new SvelteSet<string>();
+
+	$effect(() => {
+		if (tags.length > 0) {
+			tagSet.clear();
+			tags.forEach((tag) => tagSet.add(tag));
+		}
+	});
+
 	const isMobile = new MediaQuery("max-width: 767px", false);
 
 	let header = $state<HTMLElement>();
@@ -23,10 +90,9 @@
 		commit: () => void;
 	}>();
 
-	let tags = new SvelteSet<string>();
-	let showPosts = $state(false);
 	let isEditing = $state(false);
-	let searchQuery = $state("");
+	let hasSubmitted = $state(false);
+	let showPosts = $derived(hasSubmitted || tags.length > 0);
 
 	let isSearchMode = $derived(isEditing && isMobile.current);
 
@@ -45,11 +111,11 @@
 	function onSubmit() {
 		searchBar?.commit();
 
-		showPosts = true;
+		hasSubmitted = true;
 		isEditing = false;
 		searchBar?.blur();
 
-		void gallery.search([...tags]);
+		params.set({ q: [...tagSet] });
 	}
 
 	function onKeyDown(event: KeyboardEvent) {
@@ -66,22 +132,12 @@
 			document.body.style.overflow = previousOverflow;
 		};
 	});
-
-	const selectBooruItems = getAllMetadata().map((booru) => ({
-		value: booru.id,
-		label: booru.name
-	}));
 </script>
-
-<svelte:head>
-	<title>redlight</title>
-	<meta name="description" content="Booru browser" />
-</svelte:head>
 
 <svelte:window onkeydown={onKeyDown} />
 
-{#if gallery.isSlideshowOpen}
-	<Slideshow />
+{#if index >= 0}
+	<Slideshow {posts} {index} {setSlideshowIndex} {closeSlideshow} />
 {:else}
 	{#if isSearchMode}
 		<div class="fixed inset-0 z-40 touch-none bg-void md:hidden" aria-hidden="true"></div>
@@ -114,12 +170,12 @@
 			>
 				<div class="flex w-full items-start gap-2">
 					<SearchBar
-						{tags}
+						tags={tagSet}
+						{booru}
 						{onSubmit}
 						onFocusIn={openSearch}
 						onBack={isSearchMode ? closeSearch : undefined}
 						showSubmit={isSearchMode}
-						bind:query={searchQuery}
 						bind:this={searchBar}
 					/>
 					<Button variant="fluorescent" class="h-input max-md:hidden" type="submit">Search</Button>
@@ -128,8 +184,16 @@
 				<div class="flex w-full justify-start gap-2">
 					<Select
 						type="single"
-						bind:value={gallery.booru}
-						items={selectBooruItems}
+						bind:value={
+							() => booru,
+							(booru: BooruId) => {
+								void goto(resolve("/[booru]", { booru }));
+							}
+						}
+						items={getAllMetadata().map((booru) => ({
+							value: booru.id,
+							label: booru.name
+						}))}
 						placeholder="Select a booru"
 						icon={Image}
 					/>
@@ -140,10 +204,10 @@
 
 	{#if showPosts}
 		<section class="px-2" inert={isSearchMode}>
-			{#if gallery.error}
-				<ErrorCard error={gallery.error} />
+			{#if posts.error}
+				<ErrorCard error={posts.error} />
 			{:else}
-				<PostList top={headerSize.height} />
+				<PostList {posts} {postIndex} {openSlideshow} top={headerSize.height} />
 			{/if}
 		</section>
 	{/if}

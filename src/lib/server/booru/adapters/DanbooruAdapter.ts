@@ -58,7 +58,6 @@ export const DanbooruPostSchema = z.object({
 		status: z.string(),
 		file_key: z.string().optional(),
 		is_public: z.boolean(),
-		pixel_hash: z.string(),
 		variants: z
 			.array(
 				z.object({

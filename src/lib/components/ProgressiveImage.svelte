@@ -28,9 +28,8 @@
 	let blurAmount = $derived(isLoaded ? 0 : BLUR_AMOUNT);
 	let transitionDuration = $derived(isOnScreen && !skipAnimation ? UNBLUR_DURATION_MS : 0);
 
-	const img = new Image();
-
 	onMount(() => {
+		const img = new Image();
 		img.src = url;
 
 		const startTime = performance.now();

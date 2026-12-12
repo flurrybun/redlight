@@ -18,5 +18,10 @@
 	});
 </script>
 
-<svelte:head><link rel="icon" href={favicon} /></svelte:head>
+<svelte:head>
+	<title>redlight</title>
+	<meta name="description" content="Booru browser" />
+	<link rel="icon" href={favicon} />
+</svelte:head>
+
 {@render children()}

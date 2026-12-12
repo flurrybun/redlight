@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { getGallery } from "#lib/context/gallery.svelte.ts";
+	import type Paginated from "#lib/classes/paginated.svelte.ts";
 	import type { BooruPost } from "#lib/server/booru/types.ts";
 	import { takeNear } from "#lib/utils/array.ts";
 	import { isPropertyDefined } from "#lib/utils/types.ts";
@@ -7,17 +7,26 @@
 	import LoadingSpinner from "./LoadingSpinner.svelte";
 	import ProgressiveImage from "./ProgressiveImage.svelte";
 
-	const gallery = getGallery();
+	let {
+		posts,
+		index,
+		setSlideshowIndex,
+		closeSlideshow
+	}: {
+		posts: Paginated<BooruPost>;
+		index: number;
+		setSlideshowIndex: (index: number) => void;
+		closeSlideshow: () => void;
+	} = $props();
 
 	const NEAR_COUNT = 5;
 
-	let post = $derived(gallery.posts.at(gallery.slideshowIndex));
+	let post = $derived(posts.items.at(index));
 	let nearPosts = $derived(
-		takeNear(gallery.posts, gallery.slideshowIndex, NEAR_COUNT)
+		takeNear(posts.items, index, NEAR_COUNT)
 			.map((post, i) => ({ post, distance: i - NEAR_COUNT }))
 			.filter(isPropertyDefined("post"))
 	);
-	// let isOpening = $derived(gallery.slideshowState === "opening");
 
 	let touchElement = $state<HTMLElement>();
 	let containerElement = $state<HTMLElement>();
@@ -43,25 +52,25 @@
 		}
 	}
 
-	async function next() {
-		const nextIndex = gallery.slideshowIndex + 1;
-		if (isTransitioning || (nextIndex >= gallery.posts.length && !gallery.hasMore)) return;
+	function next() {
+		const nextIndex = index + 1;
+		if (isTransitioning || (nextIndex >= posts.items.length && posts.finished)) return;
 
 		isTransitioning = true;
 
-		gallery.slideshowIndex = nextIndex;
-		const postsRemaining = gallery.posts.length - nextIndex;
+		setSlideshowIndex(nextIndex);
+		const postsRemaining = posts.items.length - nextIndex;
 
 		if (postsRemaining <= NEAR_COUNT) {
-			await gallery.fetchNextPage();
+			posts.loadNext();
 		}
 	}
 
 	function previous() {
-		if (isTransitioning || gallery.slideshowIndex < 1) return;
+		if (isTransitioning || index < 1) return;
 		isTransitioning = true;
 
-		gallery.slideshowIndex = gallery.slideshowIndex - 1;
+		setSlideshowIndex(index - 1);
 	}
 
 	const LOCK_THRESHOLD = 10;
@@ -79,7 +88,7 @@
 
 		if (isTransitioning && containerElement) {
 			const matrix = new DOMMatrixReadOnly(getComputedStyle(containerElement).transform);
-			delta.x = matrix.m41 + containerSize.width * gallery.slideshowIndex;
+			delta.x = matrix.m41 + containerSize.width * index;
 			isTransitioning = false;
 			direction = "x";
 		} else {
@@ -107,8 +116,8 @@
 		}
 
 		if (direction === "x") {
-			const atStart = gallery.slideshowIndex === 0 && dx > 0;
-			const atEnd = gallery.slideshowIndex === gallery.posts.length - 1 && dx < 0;
+			const atStart = index === 0 && dx > 0;
+			const atEnd = index === posts.items.length - 1 && dx < 0;
 			delta.x = dragOrigin.x + (atStart || atEnd ? dx * 0.35 : dx);
 		} else {
 			delta.y = dragOrigin.y + dy;
@@ -125,7 +134,7 @@
 				Math.abs(delta.x) > containerSize.width / 2 || Math.abs(delta.x / elapsed) > 2;
 
 			if (shouldSwipe) {
-				if (delta.x < 0) void next();
+				if (delta.x < 0) next();
 				else previous();
 			}
 		} else if (direction === "y") {
@@ -133,7 +142,7 @@
 				Math.abs(delta.y) > containerSize.height * 0.2 || Math.abs(delta.y / elapsed) > 1.5;
 
 			if (shouldDismiss) {
-				gallery.closeSlideshow();
+				closeSlideshow();
 				pointerId = undefined;
 				touchElement?.releasePointerCapture(event.pointerId);
 				return;
@@ -150,11 +159,11 @@
 
 	function handleKeydown(event: KeyboardEvent) {
 		if (event.key === "ArrowRight") {
-			void next();
+			next();
 		} else if (event.key === "ArrowLeft") {
 			previous();
 		} else if (event.key === "Escape") {
-			gallery.closeSlideshow();
+			closeSlideshow();
 		}
 	}
 </script>
@@ -174,14 +183,13 @@
 	>
 		<div
 			class="grid h-full touch-none place-items-center will-change-transform"
-			style:transform="translateX({delta.x - containerSize.width * gallery.slideshowIndex}px)
-			translateY({delta.y}px)"
+			style:transform="translateX({delta.x - containerSize.width * index}px) translateY({delta.y}px)"
 			style:transition={isTransitioning ? "transform 300ms ease-in-out" : undefined}
 			bind:this={containerElement}
 		>
 			{#each nearPosts as { post, distance } (post.id)}
 				{@const { width, height } = getPostSize(post)}
-				{@const translateX = (gallery.slideshowIndex + distance) * containerSize.width}
+				{@const translateX = (index + distance) * containerSize.width}
 				<div
 					class="absolute"
 					style:width="{width}px"
