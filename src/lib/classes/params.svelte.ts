@@ -47,6 +47,10 @@ export default class UrlParams<S extends z.ZodType<object>> {
 		return this.value;
 	}
 
+	toString(): string {
+		return this.encode(this.value);
+	}
+
 	set(update: Partial<Parsed<S>>) {
 		this.value = { ...this.value, ...update };
 		this.lastSearch = this.encode(this.value);

@@ -187,7 +187,8 @@
 						bind:value={
 							() => booru,
 							(booru: BooruId) => {
-								void goto(resolve("/[booru]", { booru }));
+								const url = resolve(`/[booru]?${params.toString()}`, { booru });
+								void goto(url);
 							}
 						}
 						items={getAllMetadata().map((booru) => ({
