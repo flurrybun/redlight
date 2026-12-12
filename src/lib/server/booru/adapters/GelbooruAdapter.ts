@@ -19,60 +19,55 @@ export const GelbooruPostSchema = z.object({
 	score: z.number(),
 	width: z.number(),
 	height: z.number(),
-	md5: z.string(),
-	directory: z.string(),
-	image: z.string(),
+	// md5: z.string(),
+	// directory: z.string(),
+	// image: z.string(),
 	rating: z.enum(["general", "sensitive", "questionable", "explicit"]),
-	source: z.string(),
-	owner: z.string(),
-	creator_id: z.number(),
-	parent_id: z.number(),
-	sample: z.union([z.literal(0), z.literal(1)]),
+	// source: z.string(),
+	// owner: z.string(),
+	// creator_id: z.number(),
+	// parent_id: z.number(),
+	// sample: z.union([z.literal(0), z.literal(1)]),
 	preview_height: z.number(),
 	preview_width: z.number(),
 	tags: z.string(),
-	title: z.string(),
-	has_notes: z.enum(["true", "false"]),
-	has_comments: z.enum(["true", "false"]),
+	// title: z.string(),
+	// has_notes: z.enum(["true", "false"]),
+	// has_comments: z.enum(["true", "false"]),
 	file_url: z.string(),
 	preview_url: z.string(),
 	sample_url: z.string(),
 	sample_height: z.number(),
-	sample_width: z.number(),
-	status: z.string(),
-	post_locked: z.union([z.literal(0), z.literal(1)]),
-	has_children: z.enum(["true", "false"])
+	sample_width: z.number()
+	// status: z.string(),
+	// post_locked: z.union([z.literal(0), z.literal(1)]),
+	// has_children: z.enum(["true", "false"])
 });
 
 export const GelbooruPostResponseSchema = z.object({
 	"@attributes": z.object({
-		limit: z.number(),
-		offset: z.number(),
+		// limit: z.number(),
+		// offset: z.number(),
 		count: z.number()
 	}),
 	post: z.union([z.array(GelbooruPostSchema), GelbooruPostSchema, z.undefined()])
 });
 
 export const GelbooruTagSchema = z.object({
-	id: z.number(),
+	// id: z.number(),
 	name: z.string(),
 	count: z.number(),
-	type: z.number(),
-	ambiguous: z.union([z.literal(0), z.literal(1)])
+	type: z.number()
+	// ambiguous: z.union([z.literal(0), z.literal(1)])
 });
 
 export const GelbooruTagResponseSchema = z.object({
-	"@attributes": z.object({
-		limit: z.number(),
-		offset: z.number(),
-		count: z.number()
-	}),
 	tag: z.union([z.array(GelbooruTagSchema), GelbooruTagSchema, z.undefined()])
 });
 
 export const GelbooruAutocompleteSchema = z.object({
-	type: z.string(),
-	label: z.string(),
+	// type: z.string(),
+	// label: z.string(),
 	value: z.string(),
 	post_count: z.string(),
 	category: z.string()

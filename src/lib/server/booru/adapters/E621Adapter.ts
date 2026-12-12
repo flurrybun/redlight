@@ -17,14 +17,14 @@ import type {
 export const E621PostSchema = z.object({
 	id: z.number(),
 	created_at: z.string(),
-	updated_at: z.string(),
+	// updated_at: z.string(),
 	files: z.object({
 		meta: z.object({
-			md5: z.string(),
-			ext: z.string(),
-			size: z.number(),
-			duration: z.number().nullable(),
-			has_sample: z.boolean()
+			// md5: z.string(),
+			ext: z.string()
+			// size: z.number(),
+			// duration: z.number().nullable(),
+			// has_sample: z.boolean()
 		}),
 		original: z.object({
 			width: z.number(),
@@ -42,25 +42,25 @@ export const E621PostSchema = z.object({
 			height: z.number(),
 			jpg: z.string().nullable(),
 			webp: z.string().nullable()
-		}),
-		video: z
-			.object({
-				original: z.object({
-					url: z.string().nullable()
-				})
-			})
-			.optional()
+		})
+		// video: z
+		// 	.object({
+		// 		original: z.object({
+		// 			url: z.string().nullable()
+		// 		})
+		// 	})
+		// 	.optional()
 	}),
 	stats: z.object({
 		score: z.object({
-			up: z.number(),
-			down: z.number(),
+			// up: z.number(),
+			// down: z.number(),
 			total: z.number()
-		}),
-		fav_count: z.number(),
-		hotness: z.number()
+		})
+		// fav_count: z.number(),
+		// hotness: z.number()
 	}),
-	description: z.string(),
+	// description: z.string(),
 	tags: z.array(z.string()),
 	rating: z.enum(["s", "q", "e"])
 });
@@ -68,15 +68,15 @@ export const E621PostSchema = z.object({
 export const E621PostResponseSchema = z.array(E621PostSchema);
 
 export const E621TagSchema = z.object({
-	id: z.number(),
+	// id: z.number(),
 	name: z.string(),
 	post_count: z.number(),
-	related_tags: z.string(),
-	related_tags_updated_at: z.string(),
-	category: z.number(),
-	is_locked: z.boolean(),
-	created_at: z.string(),
-	updated_at: z.string()
+	// related_tags: z.string(),
+	// related_tags_updated_at: z.string(),
+	category: z.number()
+	// is_locked: z.boolean(),
+	// created_at: z.string(),
+	// updated_at: z.string()
 });
 
 export const E621TagResponseSchema = z.union([
@@ -87,7 +87,7 @@ export const E621TagResponseSchema = z.union([
 ]);
 
 export const E621AutocompleteSchema = z.object({
-	id: z.number(),
+	// id: z.number(),
 	name: z.string(),
 	post_count: z.number(),
 	category: z.number(),

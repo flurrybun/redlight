@@ -16,91 +16,91 @@ import type {
 export const DanbooruPostSchema = z.object({
 	id: z.number(),
 	created_at: z.string(),
-	uploader_id: z.number(),
+	// uploader_id: z.number(),
 	score: z.number(),
-	source: z.string(),
-	md5: z.string().optional(),
+	// source: z.string(),
+	// md5: z.string().optional(),
 	rating: z.enum(["g", "s", "q", "e"]),
-	image_width: z.number(),
-	image_height: z.number(),
+	// image_width: z.number(),
+	// image_height: z.number(),
 	tag_string: z.string(),
-	fav_count: z.number(),
-	file_ext: z.string(),
-	has_children: z.boolean(),
-	tag_count_general: z.number(),
-	tag_count_artist: z.number(),
-	tag_count_character: z.number(),
-	tag_count_copyright: z.number(),
-	file_size: z.number(),
-	up_score: z.number(),
-	down_score: z.number(),
-	is_pending: z.boolean(),
-	is_flagged: z.boolean(),
-	is_deleted: z.boolean(),
-	tag_count: z.number(),
-	updated_at: z.string(),
-	is_banned: z.boolean(),
-	has_active_children: z.boolean(),
-	bit_flags: z.number(),
-	tag_count_meta: z.number(),
-	has_large: z.boolean(),
-	has_visible_children: z.boolean(),
+	// fav_count: z.number(),
+	// file_ext: z.string(),
+	// has_children: z.boolean(),
+	// tag_count_general: z.number(),
+	// tag_count_artist: z.number(),
+	// tag_count_character: z.number(),
+	// tag_count_copyright: z.number(),
+	// file_size: z.number(),
+	// up_score: z.number(),
+	// down_score: z.number(),
+	// is_pending: z.boolean(),
+	// is_flagged: z.boolean(),
+	// is_deleted: z.boolean(),
+	// tag_count: z.number(),
+	// updated_at: z.string(),
+	// is_banned: z.boolean(),
+	// has_active_children: z.boolean(),
+	// bit_flags: z.number(),
+	// tag_count_meta: z.number(),
+	// has_large: z.boolean(),
+	// has_visible_children: z.boolean(),
 	media_asset: z.object({
-		id: z.number(),
-		created_at: z.string(),
-		updated_at: z.string(),
-		md5: z.string().optional(),
+		// id: z.number(),
+		// created_at: z.string(),
+		// updated_at: z.string(),
+		// md5: z.string().optional(),
 		file_ext: z.string(),
-		file_size: z.number(),
-		image_width: z.number(),
-		image_height: z.number(),
-		duration: z.nullable(z.number()),
-		status: z.string(),
-		file_key: z.string().optional(),
-		is_public: z.boolean(),
+		// file_size: z.number(),
+		// image_width: z.number(),
+		// image_height: z.number(),
+		// duration: z.nullable(z.number()),
+		// status: z.string(),
+		// file_key: z.string().optional(),
+		// is_public: z.boolean(),
 		variants: z
 			.array(
 				z.object({
-					type: z.string(),
+					// type: z.string(),
 					url: z.string(),
 					width: z.number(),
-					height: z.number(),
-					file_ext: z.string()
+					height: z.number()
+					// file_ext: z.string()
 				})
 			)
 			.optional()
-	}),
-	tag_string_general: z.string(),
-	tag_string_character: z.string(),
-	tag_string_copyright: z.string(),
-	tag_string_artist: z.string(),
-	tag_string_meta: z.string(),
-	file_url: z.string().optional(),
-	large_file_url: z.string().optional(),
-	preview_file_url: z.string().optional()
+	})
+	// tag_string_general: z.string(),
+	// tag_string_character: z.string(),
+	// tag_string_copyright: z.string(),
+	// tag_string_artist: z.string(),
+	// tag_string_meta: z.string(),
+	// file_url: z.string().optional(),
+	// large_file_url: z.string().optional(),
+	// preview_file_url: z.string().optional()
 });
 
 export const DanbooruPostResponseSchema = z.array(DanbooruPostSchema);
 
 export const DanbooruTagSchema = z.object({
-	id: z.number(),
+	// id: z.number(),
 	name: z.string(),
 	post_count: z.number(),
-	category: z.number(),
-	created_at: z.string(),
-	updated_at: z.string(),
-	is_deprecated: z.boolean(),
-	words: z.array(z.string())
+	category: z.number()
+	// created_at: z.string(),
+	// updated_at: z.string(),
+	// is_deprecated: z.boolean(),
+	// words: z.array(z.string())
 });
 
 export const DanbooruTagResponseSchema = z.array(DanbooruTagSchema);
 
 export const DanbooruAutocompleteSchema = z.object({
-	type: z.string(),
-	label: z.string(),
-	value: z.string(),
-	category: z.number(),
-	post_count: z.number(),
+	// type: z.string(),
+	// label: z.string(),
+	// value: z.string(),
+	// category: z.number(),
+	// post_count: z.number(),
 	antecedent: z.string().optional(),
 	tag: DanbooruTagSchema
 });
